@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InDesign Embed — 1920×1080 Form</title>
+  <style>
+    :root{
+      --frame-w: 1920px;
+      --frame-h: 1080px;
+      --bg1:#072a44; --bg2:#0b4e68; --panel:#0c2f4a;
+      --text:#eaf8ff; --muted:#a6d9ee; --accent:#33c7ff;
+      --input-bg:#0d3a57; --input-bd:#3ad2ff44; --input-bd-focus:#7be6ff;
+      --radius: 18px;
+      --shadow: 0 24px 80px #0009, 0 0 0 1px #ffffff12 inset;
+    }
+    html, body{height:100%;margin:0;background:radial-gradient(1600px 1200px at 70% 20%, var(--bg2), var(--bg1));color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{display:grid;place-items:center;overflow:auto}
+
+    /* Fixed-size stage for InDesign */
+    .stage{
+      width:var(--frame-w);
+      height:var(--frame-h);
+      position:relative;
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      background:
+        radial-gradient(1200px 900px at 75% 20%, #0f5f7f55, transparent 70%),
+        radial-gradient(900px 700px at 15% 85%, #0a3b5350, transparent 70%),
+        linear-gradient(180deg, #0a3b53 0%, #071e31 100%);
+      overflow:hidden;
+    }
+
+    header{
+      position:absolute; left:0; right:0; top:0;
+      padding:40px 64px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    header h1{margin:0; font-size:40px; letter-spacing:.5px; font-weight:800}
+    header .sub{opacity:.8; font-size:16px; margin-top:8px}
+
+    .wrap{
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      padding:140px 120px 120px;
+    }
+    form{
+      width:min(1200px, 88%);
+      background: linear-gradient(180deg, #0b314d 0%, #0b2a43 100%);
+      border:1px solid #ffffff1a;
+      border-radius: var(--radius);
+      padding:48px 56px;
+      box-shadow: 0 12px 40px #0008, 0 0 0 1px #ffffff10 inset;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:28px 36px;
+    }
+    .field{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    label{
+      font-weight:700; letter-spacing:.3px; font-size:18px;
+    }
+    input{
+      height:56px; border-radius:14px; padding:0 16px;
+      background:var(--input-bg); color:var(--text);
+      border:1px solid var(--input-bd);
+      outline:none;
+      font-size:18px; letter-spacing:.2px;
+      box-shadow: 0 6px 18px #0007 inset, 0 0 0 1px #ffffff08 inset;
+    }
+    input::placeholder{ color:#c8f1ff80 }
+    input:focus{ border-color: var(--input-bd-focus); box-shadow: 0 0 0 3px #7be6ff33 }
+    input:invalid{ border-color: var(--input-bd); box-shadow: 0 0 0 3px #ff6b6b33 }
+
+    .actions{
+      margin-top:32px; display:flex; gap:16px; justify-content:flex-end;
+    }
+    button{
+      height:54px; min-width:160px;
+      border-radius:14px; border:1px solid #7be6ff55;
+      background:linear-gradient(180deg, #28b6e8, #0ea5d3);
+      color:#002738; font-weight:800; letter-spacing:.4px; font-size:18px;
+      cursor:pointer; box-shadow:0 14px 38px #0ab0ff44, 0 0 0 1px #ffffff15 inset;
+    }
+    button.secondary{
+      background:#ffffff10; color:var(--text);
+      border:1px solid #7be6ff2a;
+    }
+
+    /* Success toast (no backend, for demo) */
+    .toast{
+      position:absolute; left:50%; bottom:38px; transform:translateX(-50%) translateY(200%);
+      transition: transform .5s cubic-bezier(.2,.8,.2,1);
+      background:#0e3d5c; color:var(--text);
+      border:1px solid #7be6ff55; border-radius:14px; padding:14px 18px;
+      box-shadow:0 20px 40px #0008;
+      font-size:16px; letter-spacing:.2px;
+    }
+    .toast.show{ transform:translateX(-50%) translateY(0) }
+    .req{ color:#9fe6ff; opacity:.9; font-size:14px; letter-spacing:.2px; margin-left:6px }
+  
+    /* Expand-in animation for the center form panel */
+    @keyframes expandIn {
+      0%   { transform: scaleY(0.85) scaleX(0.98) translateY(12px); opacity: 0; }
+      60%  { transform: scaleY(1.02) scaleX(1.005) translateY(0);  opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    #form {
+      animation: expandIn 700ms cubic-bezier(.2,.8,.2,1) 120ms both;
+      will-change: transform, opacity;
+      transform-origin: 50% 10%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #form { animation: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage" role="document" aria-label="1920 by 1080 Form">
+    <header>
+      <div>
+        <h1>Contact Form</h1>
+        <div class="sub">Please complete all fields<span class="req"> • required</span></div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <form id="form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" />
+          </div>
+
+          <div class="field">
+            <label for="occupation">Occupation</label>
+            <input id="occupation" name="occupation" type="text" placeholder="Detective / Analyst" autocomplete="organization-title" />
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="jane.doe@example.com" autocomplete="email" />
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel"
+                   placeholder="+44 7123 456789"
+                   autocomplete="tel"
+                   pattern="^\+?[0-9()\-\s]{7,}$"
+                   title="Use digits, spaces, dashes, parentheses. Example: +44 7123 456789" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="secondary">Reset</button>
+          <button type="submit">Submit</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Saved (demo) — no backend connected.</div>
+  </div>
+
+  <script>
+    // Prevent real submission; show a small toast instead.
+    const form = document.getElementById('form');
+    const toast = document.getElementById('toast');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if (!form.checkValidity()){
+        form.reportValidity();
+        return;
+      }
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 2400);
+    });
+  </script>
+</body>
+</html>
